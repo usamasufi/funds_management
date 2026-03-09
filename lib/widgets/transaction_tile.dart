@@ -73,38 +73,35 @@ class TransactionTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => appState.toggleCompactCurrency(),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${isDonation ? '+' : '-'}${appState.formatAmount(transaction.amount, forceCompact: true)}',
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${isDonation ? '+' : '-'}${appState.formatAmount(transaction.amount)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: accent,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 90),
+                    child: Text(
+                      isDonation
+                          ? (transaction.name ?? 'Anonymous')
+                          : (transaction.paidTo ?? 'N/A'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: accent,
-                        fontSize: 14,
+                        fontSize: 10,
+                        color: Colors.grey.shade500,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Container(
-                      constraints: const BoxConstraints(maxWidth: 90),
-                      child: Text(
-                        isDonation
-                            ? (transaction.name ?? 'Anonymous')
-                            : (transaction.paidTo ?? 'N/A'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),

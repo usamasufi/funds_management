@@ -399,38 +399,35 @@ class _TransactionCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: GestureDetector(
-          onTap: () => appState.toggleCompactCurrency(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${isDonation ? '+' : '-'}${appState.formatAmount(transaction.amount, forceCompact: true)}',
+        trailing: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '${isDonation ? '+' : '-'}${appState.formatAmount(transaction.amount)}',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: accent,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 90),
+              child: Text(
+                isDonation
+                    ? (transaction.name ?? 'Anonymous')
+                    : (transaction.paidTo ?? 'N/A'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: accent,
-                  fontSize: 14,
+                  fontSize: 10,
+                  color: Colors.grey.shade500,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
-              Container(
-                constraints: const BoxConstraints(maxWidth: 90),
-                child: Text(
-                  isDonation
-                      ? (transaction.name ?? 'Anonymous')
-                      : (transaction.paidTo ?? 'N/A'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         children: [
           const Divider(height: 1),

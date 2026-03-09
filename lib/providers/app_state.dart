@@ -8,16 +8,8 @@ import 'package:funds_management/models/transcation_model.dart';
 class AppState extends ChangeNotifier {
   List<TransactionModel> _transactions = [];
   List<PurposeModel> _purposes = [];
-  bool _useCompactCurrency = true;
-
   List<TransactionModel> get transactions => _transactions;
   List<PurposeModel> get purposes => _purposes;
-  bool get useCompactCurrency => _useCompactCurrency;
-
-  void toggleCompactCurrency() {
-    _useCompactCurrency = !_useCompactCurrency;
-    notifyListeners();
-  }
 
   String _sanitizeCategory(String name) {
     return name.replaceAll(RegExp(r'\s*fund\s*', caseSensitive: false), '').trim();
@@ -28,27 +20,10 @@ class AppState extends ChangeNotifier {
     bool forceCompact = false,
     bool forceFull = false,
   }) {
-    if (forceFull || (!forceCompact && !_useCompactCurrency)) {
-      return NumberFormat.currency(
-        locale: 'en_PK',
-        symbol: 'PKR ',
-      ).format(amount);
-    }
-
-    if (amount >= 10000000) {
-      // 1 Crore = 10,000,000
-      double crore = amount / 10000000;
-      return 'PKR ${crore.toStringAsFixed(crore.truncateToDouble() == crore ? 0 : 1)} Crore';
-    } else if (amount >= 100000) {
-      // 1 Lac = 100,000
-      double lac = amount / 100000;
-      return 'PKR ${lac.toStringAsFixed(lac.truncateToDouble() == lac ? 0 : 1)} Lac';
-    } else {
-      return NumberFormat.currency(
-        locale: 'en_PK',
-        symbol: 'PKR ',
-      ).format(amount);
-    }
+    return NumberFormat.currency(
+      locale: 'en_PK',
+      symbol: 'PKR ',
+    ).format(amount);
   }
 
   double get balance {
