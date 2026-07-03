@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:funds_management/providers/app_state.dart';
-import 'package:funds_management/viewmodels/settings_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -8,87 +7,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<SettingsViewModel>();
-
-    if (!viewModel.isAuthenticated) {
-      return _buildLockScreen(context, viewModel);
-    }
     return _buildAdminPanel();
-  }
-
-  Widget _buildLockScreen(BuildContext context, SettingsViewModel viewModel) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.lock_outline, size: 80, color: Color(0xff065f46)),
-            const SizedBox(height: 24),
-            const Text(
-              'Admin Login',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Enter the passkey to access settings.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 14),
-            ),
-            const SizedBox(height: 32),
-            TextField(
-              controller: viewModel.passkeyController,
-              obscureText: true,
-              decoration: InputDecoration(
-                labelText: 'Passkey',
-                errorText: viewModel.errorMessage,
-                prefixIcon: const Icon(Icons.vpn_key),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
-                    color: Color(0xff065f46),
-                    width: 2,
-                  ),
-                ),
-              ),
-              onSubmitted: (_) {
-                viewModel.verifyPasskey();
-                if (viewModel.isAuthenticated) FocusScope.of(context).unfocus();
-              },
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xff065f46),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () {
-                  viewModel.verifyPasskey();
-                  if (viewModel.isAuthenticated) FocusScope.of(context).unfocus();
-                },
-                child: const Text(
-                  'UNLOCK PANEL',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildAdminPanel() {

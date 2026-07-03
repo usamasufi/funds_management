@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:funds_management/main.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/viewmodels/main_viewmodel.dart';
-import 'package:funds_management/viewmodels/settings_viewmodel.dart';
 import 'package:funds_management/viewmodels/history_viewmodel.dart';
 import 'package:funds_management/viewmodels/donation_viewmodel.dart';
 import 'package:funds_management/viewmodels/expense_viewmodel.dart';
@@ -17,7 +16,6 @@ class MasjidApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AppState()..loadData()),
         ChangeNotifierProvider(create: (_) => MainViewModel()),
-        ChangeNotifierProvider(create: (_) => SettingsViewModel()),
         ChangeNotifierProvider(create: (_) => HistoryViewModel()),
         ChangeNotifierProvider(create: (_) => DonationViewModel()),
         ChangeNotifierProvider(create: (_) => ExpenseViewModel()),
