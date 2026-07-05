@@ -12,7 +12,9 @@ class AppState extends ChangeNotifier {
   List<PurposeModel> get purposes => _purposes;
 
   String _sanitizeCategory(String name) {
-    return name.replaceAll(RegExp(r'\s*fund\s*', caseSensitive: false), '').trim();
+    return name
+        .replaceAll(RegExp(r'\s*fund\s*', caseSensitive: false), '')
+        .trim();
   }
 
   String formatAmount(
@@ -70,14 +72,21 @@ class AppState extends ChangeNotifier {
   /// Call once at startup (from main before runApp or in MasjidApp).
   Future<void> loadData() async {
     final transactions = await DatabaseHelper.instance.fetchAllTransactions();
-    _transactions = transactions.map((t) => t.copyWith(category: _sanitizeCategory(t.category))).toList();
-    
+    _transactions = transactions
+        .map((t) => t.copyWith(category: _sanitizeCategory(t.category)))
+        .toList();
+
     final purposes = await DatabaseHelper.instance.fetchAllPurposes();
-    _purposes = purposes.map((p) => p.copyWith(name: _sanitizeCategory(p.name))).toList();
-    
-    final expenseCats = await DatabaseHelper.instance.fetchAllExpenseCategories();
-    _expenseCategories = expenseCats.map((c) => c.copyWith(name: _sanitizeCategory(c.name))).toList();
-    
+    _purposes = purposes
+        .map((p) => p.copyWith(name: _sanitizeCategory(p.name)))
+        .toList();
+
+    final expenseCats = await DatabaseHelper.instance
+        .fetchAllExpenseCategories();
+    _expenseCategories = expenseCats
+        .map((c) => c.copyWith(name: _sanitizeCategory(c.name)))
+        .toList();
+
     notifyListeners();
   }
 
@@ -140,6 +149,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Deletes multiple transactions at once (used by multi-select delete in
+  /// History). Returns the number of transactions actually removed.
+  Future<int> deleteTransactions(List<String> ids) async {
+    if (ids.isEmpty) return 0;
+    await DatabaseHelper.instance.deleteTransactions(ids);
+    final idSet = ids.toSet();
+    final before = _transactions.length;
+    _transactions.removeWhere((t) => idSet.contains(t.id));
+    notifyListeners();
+    return before - _transactions.length;
+  }
+
   // ─── Purposes ─────────────────────────────────────────────────────────────
 
   Future<void> addPurpose(String name) async {
@@ -157,6 +178,32 @@ class AppState extends ChangeNotifier {
     await DatabaseHelper.instance.deletePurpose(id);
     _purposes.removeWhere((p) => p.id == id);
     notifyListeners();
+  }
+
+  Future<void> updatePurpose(int id, String name) async {
+    final trimmed = _sanitizeCategory(name);
+    if (trimmed.isEmpty) return;
+    if (_purposes.any(
+      (p) => p.id != id && p.name.toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return;
+    }
+    await DatabaseHelper.instance.updatePurpose(id, trimmed);
+    final idx = _purposes.indexWhere((p) => p.id == id);
+    if (idx != -1) {
+      _purposes[idx] = _purposes[idx].copyWith(name: trimmed);
+      notifyListeners();
+    }
+  }
+
+  Future<int> deletePurposes(List<int> ids) async {
+    if (ids.isEmpty) return 0;
+    await DatabaseHelper.instance.deletePurposes(ids);
+    final idSet = ids.toSet();
+    final before = _purposes.length;
+    _purposes.removeWhere((p) => idSet.contains(p.id));
+    notifyListeners();
+    return before - _purposes.length;
   }
 
   // ─── Expense Categories ───────────────────────────────────────────────────
@@ -182,5 +229,31 @@ class AppState extends ChangeNotifier {
     await DatabaseHelper.instance.deleteExpenseCategory(id);
     _expenseCategories.removeWhere((c) => c.id == id);
     notifyListeners();
+  }
+
+  Future<void> updateExpenseCategory(int id, String name) async {
+    final trimmed = _sanitizeCategory(name);
+    if (trimmed.isEmpty) return;
+    if (_expenseCategories.any(
+      (c) => c.id != id && c.name.toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return;
+    }
+    await DatabaseHelper.instance.updateExpenseCategory(id, trimmed);
+    final idx = _expenseCategories.indexWhere((c) => c.id == id);
+    if (idx != -1) {
+      _expenseCategories[idx] = _expenseCategories[idx].copyWith(name: trimmed);
+      notifyListeners();
+    }
+  }
+
+  Future<int> deleteExpenseCategories(List<int> ids) async {
+    if (ids.isEmpty) return 0;
+    await DatabaseHelper.instance.deleteExpenseCategories(ids);
+    final idSet = ids.toSet();
+    final before = _expenseCategories.length;
+    _expenseCategories.removeWhere((c) => idSet.contains(c.id));
+    notifyListeners();
+    return before - _expenseCategories.length;
   }
 }

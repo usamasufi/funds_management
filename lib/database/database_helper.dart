@@ -107,6 +107,17 @@ class DatabaseHelper {
     await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<int> deleteTransactions(List<String> ids) async {
+    if (ids.isEmpty) return 0;
+    final db = await database;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    return db.delete(
+      'transactions',
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
+
   // ─── Purposes ─────────────────────────────────────────────────────────────
 
   Future<List<PurposeModel>> fetchAllPurposes() async {
@@ -127,6 +138,27 @@ class DatabaseHelper {
     await db.delete('purposes', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> updatePurpose(int id, String name) async {
+    final db = await database;
+    await db.update(
+      'purposes',
+      {'name': name},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deletePurposes(List<int> ids) async {
+    if (ids.isEmpty) return 0;
+    final db = await database;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    return db.delete(
+      'purposes',
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
+
   // ─── Expense Categories ───────────────────────────────────────────────────
 
   Future<List<ExpenseCategoryModel>> fetchAllExpenseCategories() async {
@@ -145,5 +177,26 @@ class DatabaseHelper {
   Future<void> deleteExpenseCategory(int id) async {
     final db = await database;
     await db.delete('expense_categories', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateExpenseCategory(int id, String name) async {
+    final db = await database;
+    await db.update(
+      'expense_categories',
+      {'name': name},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteExpenseCategories(List<int> ids) async {
+    if (ids.isEmpty) return 0;
+    final db = await database;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    return db.delete(
+      'expense_categories',
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
   }
 }

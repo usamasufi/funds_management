@@ -2,10 +2,55 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:funds_management/models/transcation_model.dart';
 import 'package:funds_management/providers/app_state.dart';
+import 'package:funds_management/res/app_colors.dart';
 import 'package:funds_management/viewmodels/history_viewmodel.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:funds_management/utils/utils.dart';
+
+void showEditTransactionSheet(
+  BuildContext context,
+  TransactionModel transaction,
+) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Edit transaction',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              Text('Editing is available from the transaction details view.'),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  child: const Text('Close'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -73,7 +118,7 @@ class HistoryScreen extends StatelessWidget {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: const BorderSide(
-                              color: Color(0xff065f46),
+                              color: AppColors.primaryGreen,
                               width: 1,
                             ),
                           ),
@@ -90,6 +135,7 @@ class HistoryScreen extends StatelessWidget {
                     tooltip: 'Filter by Date',
                     onPressed: () => _pickDateRange(context, viewModel),
                   ),
+                  const SizedBox(width: 4),
                   if (viewModel.dateRange != null ||
                       viewModel.selectedType != null ||
                       viewModel.selectedCategory != null ||
@@ -122,7 +168,7 @@ class HistoryScreen extends StatelessWidget {
                     _buildFilterChip(
                       label: 'Donations',
                       selected: viewModel.selectedType == 'donation',
-                      color: const Color(0xff065f46),
+                      color: AppColors.primaryGreen,
                       onSelected: (s) => viewModel.setSelectedType('donation'),
                     ),
                     const SizedBox(width: 6),
@@ -150,13 +196,31 @@ class HistoryScreen extends StatelessWidget {
           ),
         ),
 
+        // ── Selection Toolbar (shown only in selection mode) ──────────────
+        if (viewModel.isSelectionMode)
+          _SelectionToolbar(
+            viewModel: viewModel,
+            visibleTransactions: transactions,
+          ),
+
         // ── List ────────────────────────────────────────────────────────
         Expanded(
           child: transactions.isEmpty
-              ? const Center(
-                  child: Text(
-                    'No transactions found.',
-                    style: TextStyle(color: Colors.grey, fontSize: 16),
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.receipt_long_rounded,
+                        size: 56,
+                        color: Colors.grey.shade300,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'No transactions found.',
+                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                      ),
+                    ],
                   ),
                 )
               : ListView.builder(
@@ -193,7 +257,7 @@ class HistoryScreen extends StatelessWidget {
         return Theme(
           data: ThemeData.light().copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xff065f46),
+              primary: AppColors.primaryGreen,
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black,
@@ -216,17 +280,20 @@ class HistoryScreen extends StatelessWidget {
     required String tooltip,
     required VoidCallback onPressed,
     Color? color,
+    Color? background,
   }) {
     return Container(
       height: 40,
       width: 40,
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        color: background ?? Colors.grey.shade50,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(
+          color: background != null ? Colors.transparent : Colors.grey.shade200,
+        ),
       ),
       child: IconButton(
-        icon: Icon(icon, color: color ?? const Color(0xff065f46), size: 20),
+        icon: Icon(icon, color: color ?? AppColors.primaryGreen, size: 20),
         tooltip: tooltip,
         onPressed: onPressed,
         padding: EdgeInsets.zero,
@@ -287,12 +354,12 @@ class HistoryScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: viewModel.selectedCategory != null
-            ? const Color(0xff065f46).withValues(alpha: 0.05)
+            ? AppColors.primaryGreen.withValues(alpha: 0.05)
             : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: viewModel.selectedCategory != null
-              ? const Color(0xff065f46)
+              ? AppColors.primaryGreen
               : Colors.grey.shade200,
           width: viewModel.selectedCategory != null ? 1.2 : 1,
         ),
@@ -310,7 +377,7 @@ class HistoryScreen extends StatelessWidget {
             Icons.keyboard_arrow_down_rounded,
             size: 18,
             color: viewModel.selectedCategory != null
-                ? const Color(0xff065f46)
+                ? AppColors.primaryGreen
                 : Colors.grey,
           ),
           style: const TextStyle(
@@ -334,47 +401,266 @@ class HistoryScreen extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context, TransactionModel t) =>
-      _TransactionCard(transaction: t, parentContext: context);
+      _TransactionCard(transaction: t);
+}
+
+// ─── Selection toolbar shown above the list while in selection mode ────────
+class _SelectionToolbar extends StatelessWidget {
+  final HistoryViewModel viewModel;
+  final List<TransactionModel> visibleTransactions;
+
+  const _SelectionToolbar({
+    required this.viewModel,
+    required this.visibleTransactions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleIds = visibleTransactions.map((t) => t.id).toList();
+    final allVisibleSelected =
+        visibleIds.isNotEmpty &&
+        visibleIds.every((id) => viewModel.isSelected(id));
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color: AppColors.primaryGreen.withValues(alpha: 0.06),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.close_rounded,
+              color: AppColors.primaryGreen,
+            ),
+            tooltip: 'Cancel Selection',
+            onPressed: viewModel.exitSelectionMode,
+          ),
+          Expanded(
+            child: Text(
+              '${viewModel.selectedCount} selected',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryGreen,
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: visibleIds.isEmpty
+                ? null
+                : () {
+                    if (allVisibleSelected) {
+                      viewModel.exitSelectionMode();
+                    } else {
+                      viewModel.selectAll(visibleIds);
+                    }
+                  },
+            icon: Icon(
+              allVisibleSelected
+                  ? Icons.deselect_rounded
+                  : Icons.select_all_rounded,
+              size: 18,
+            ),
+            label: Text(allVisibleSelected ? 'Clear' : 'Select All'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primaryGreen,
+            ),
+          ),
+          const SizedBox(width: 4),
+          ElevatedButton.icon(
+            onPressed: viewModel.selectedCount == 0
+                ? null
+                : () => _confirmBulkDelete(context, viewModel),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: const Text('Delete'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmBulkDelete(
+    BuildContext context,
+    HistoryViewModel viewModel,
+  ) async {
+    final count = viewModel.selectedCount;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Delete $count Transaction${count > 1 ? 's' : ''}?'),
+        content: const Text(
+          'This action cannot be undone. The selected transactions will be permanently removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.primaryGreen),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      final ids = viewModel.selectedIds.toList();
+      final removed = await context.read<AppState>().deleteTransactions(ids);
+      viewModel.exitSelectionMode();
+      if (context.mounted) {
+        AppUtils.showSnackBar(
+          context,
+          '$removed transaction${removed == 1 ? '' : 's'} deleted',
+        );
+      }
+    }
+  }
 }
 
 class _TransactionCard extends StatelessWidget {
   final TransactionModel transaction;
-  final BuildContext parentContext;
 
-  const _TransactionCard({
-    required this.transaction,
-    required this.parentContext,
-  });
+  const _TransactionCard({required this.transaction});
 
   @override
   Widget build(BuildContext context) {
     final isDonation = transaction.type == 'donation';
     final appState = context.watch<AppState>();
+    final viewModel = context.watch<HistoryViewModel>();
     final Color accent = isDonation ? Colors.green : Colors.red;
     final icon = isDonation
         ? Icons.arrow_downward_rounded
         : Icons.arrow_upward_rounded;
+    final selected = viewModel.isSelected(transaction.id);
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
-      elevation: 0,
-      child: ExpansionTile(
-        key: Key(
-          '${transaction.id}_${context.read<HistoryViewModel>().expandedId == transaction.id}',
+        side: BorderSide(
+          color: selected ? AppColors.primaryGreen : Colors.grey.shade200,
+          width: selected ? 1.5 : 1,
         ),
-        initiallyExpanded:
-            context.read<HistoryViewModel>().expandedId == transaction.id,
+      ),
+      color: selected ? AppColors.primaryGreen.withValues(alpha: 0.04) : null,
+      elevation: 0,
+      child: viewModel.isSelectionMode
+          ? _buildSelectableTile(
+              context,
+              viewModel,
+              isDonation,
+              accent,
+              icon,
+              appState,
+            )
+          : _buildExpandableTile(
+              context,
+              viewModel,
+              isDonation,
+              accent,
+              icon,
+              appState,
+            ),
+    );
+  }
+
+  Widget _buildSelectableTile(
+    BuildContext context,
+    HistoryViewModel viewModel,
+    bool isDonation,
+    Color accent,
+    IconData icon,
+    AppState appState,
+  ) {
+    final selected = viewModel.isSelected(transaction.id);
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => viewModel.toggleSelection(transaction.id),
+      onLongPress: () => viewModel.toggleSelection(transaction.id),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            Checkbox(
+              value: selected,
+              activeColor: AppColors.primaryGreen,
+              onChanged: (_) => viewModel.toggleSelection(transaction.id),
+            ),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: accent, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    transaction.category,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '${transaction.method} • ${DateFormat('dd MMM, yyyy').format(transaction.date)}',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${isDonation ? '+' : '-'}${appState.formatAmount(transaction.amount)}',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: accent,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpandableTile(
+    BuildContext context,
+    HistoryViewModel viewModel,
+    bool isDonation,
+    Color accent,
+    IconData icon,
+    AppState appState,
+  ) {
+    return GestureDetector(
+      onLongPress: () => viewModel.enterSelectionMode(transaction.id),
+      child: ExpansionTile(
+        key: Key('${transaction.id}_${viewModel.expandedId == transaction.id}'),
+        initiallyExpanded: viewModel.expandedId == transaction.id,
         onExpansionChanged: (isExpanded) {
           if (isExpanded) {
-            context.read<HistoryViewModel>().setExpandedId(transaction.id);
-          } else {
-            if (context.read<HistoryViewModel>().expandedId == transaction.id) {
-              context.read<HistoryViewModel>().setExpandedId(null);
-            }
+            viewModel.setExpandedId(transaction.id);
+          } else if (viewModel.expandedId == transaction.id) {
+            viewModel.setExpandedId(null);
           }
         },
         tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -461,7 +747,6 @@ class _TransactionCard extends StatelessWidget {
                   _buildDetailRow('Notes', transaction.name!),
                   const SizedBox(height: 8),
                 ],
-
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -470,11 +755,12 @@ class _TransactionCard extends StatelessWidget {
                       icon: const Icon(Icons.edit, size: 18),
                       label: const Text('Edit'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xff065f46),
-                        side: const BorderSide(color: Color(0xff065f46)),
+                        foregroundColor: AppColors.primaryGreen,
+                        side: const BorderSide(color: AppColors.primaryGreen),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                       ),
-                      onPressed: () => _showEditDialog(context, transaction),
+                      onPressed: () =>
+                          showEditTransactionSheet(context, transaction),
                     ),
                     const SizedBox(width: 12),
                     ElevatedButton.icon(
@@ -536,7 +822,7 @@ class _TransactionCard extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text(
               'Cancel',
-              style: TextStyle(color: Color(0xff065f46)),
+              style: TextStyle(color: AppColors.primaryGreen),
             ),
           ),
           TextButton(
@@ -552,232 +838,5 @@ class _TransactionCard extends StatelessWidget {
       context.read<AppState>().deleteTransaction(transaction.id);
       AppUtils.showSnackBar(context, 'Transaction deleted');
     }
-  }
-
-  void _showEditDialog(BuildContext context, TransactionModel t) {
-    final isDonation = t.type == 'donation';
-    final amountController = TextEditingController(text: t.amount.toString());
-    final nameOrPaidToController = TextEditingController(
-      text: isDonation ? (t.name ?? '') : (t.paidTo ?? ''),
-    );
-    final notesController = TextEditingController(
-      text: !isDonation ? (t.name ?? '') : '',
-    );
-    final categoryController = TextEditingController(text: t.category);
-    String method = t.method;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Edit ${isDonation ? 'Donation' : 'Expense'}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.grey.shade100,
-                        padding: const EdgeInsets.all(8),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildFieldLabel('Amount (PKR)'),
-                TextField(
-                  controller: amountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: _editInputDecoration(
-                    'Enter amount',
-                    Icons.currency_rupee,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _buildFieldLabel('Category / Purpose'),
-                TextField(
-                  controller: categoryController,
-                  decoration: _editInputDecoration(
-                    'Enter category',
-                    Icons.category_outlined,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _buildFieldLabel(isDonation ? 'Donor Name' : 'Paid To'),
-                TextField(
-                  controller: nameOrPaidToController,
-                  decoration: _editInputDecoration(
-                    isDonation ? 'Donor name' : 'Recipient name',
-                    isDonation ? Icons.person_outline : Icons.business_outlined,
-                  ),
-                ),
-                if (!isDonation) ...[
-                  const SizedBox(height: 16),
-                  _buildFieldLabel('Expense Details / Notes'),
-                  TextField(
-                    controller: notesController,
-                    maxLines: null,
-                    decoration:
-                        _editInputDecoration(
-                          'Additional details',
-                          Icons.notes,
-                        ).copyWith(
-                          alignLabelWithHint: true,
-                          prefixIcon: const Icon(
-                            Icons.notes,
-                            color: Color(0xff065f46),
-                            size: 20,
-                          ),
-                        ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                _buildFieldLabel('Payment Method'),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: StatefulBuilder(
-                      builder: (context, setDropdownState) =>
-                          DropdownButton<String>(
-                            value: method,
-                            isExpanded: true,
-                            items: ['Cash', 'Online']
-                                .map(
-                                  (m) => DropdownMenuItem(
-                                    value: m,
-                                    child: Text(m),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (v) {
-                              if (v != null) {
-                                setDropdownState(() => method = v);
-                              }
-                            },
-                          ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final amt = double.tryParse(amountController.text);
-                      if (amt == null || amt <= 0) {
-                        AppUtils.showSnackBar(
-                          ctx,
-                          'Please enter a valid amount',
-                          isError: true,
-                        );
-                        return;
-                      }
-
-                      final updated = t.copyWith(
-                        amount: amt,
-                        category: categoryController.text.trim(),
-                        name: isDonation
-                            ? nameOrPaidToController.text.trim()
-                            : notesController.text.trim(),
-                        paidTo: isDonation
-                            ? t.paidTo
-                            : nameOrPaidToController.text.trim(),
-                        method: method,
-                      );
-
-                      await parentContext.read<AppState>().updateTransaction(
-                        updated,
-                      );
-                      if (ctx.mounted) Navigator.pop(ctx);
-                      if (parentContext.mounted) {
-                        AppUtils.showSnackBar(
-                          parentContext,
-                          'Transaction Updated Successfully',
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff065f46),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'Save Changes',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFieldLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: Colors.grey.shade700,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _editInputDecoration(String hint, IconData icon) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: const Color(0xff065f46), size: 20),
-      filled: true,
-      fillColor: Colors.grey.shade50,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xff065f46), width: 1.5),
-      ),
-    );
   }
 }

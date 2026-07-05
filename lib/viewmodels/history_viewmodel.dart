@@ -12,12 +12,16 @@ class HistoryViewModel extends ChangeNotifier {
   String? _selectedType; // 'donation' or 'expense'
   String? _selectedCategory;
   String? _expandedId;
+  final Set<String> _selectedIds = {};
 
   String get searchQuery => _searchQuery;
   DateTimeRange? get dateRange => _dateRange;
   String? get selectedType => _selectedType;
   String? get selectedCategory => _selectedCategory;
   String? get expandedId => _expandedId;
+  bool get isSelectionMode => _selectedIds.isNotEmpty;
+  int get selectedCount => _selectedIds.length;
+  Set<String> get selectedIds => _selectedIds;
 
   void setSearchQuery(String query) {
     if (_searchQuery != query) {
@@ -62,6 +66,39 @@ class HistoryViewModel extends ChangeNotifier {
     _selectedType = null;
     _selectedCategory = null;
     _expandedId = null;
+    notifyListeners();
+  }
+
+  bool isSelected(String id) => _selectedIds.contains(id);
+
+  void enterSelectionMode([String? id]) {
+    if (id != null) {
+      _selectedIds.add(id);
+    }
+    if (_selectedIds.isNotEmpty) {
+      notifyListeners();
+    }
+  }
+
+  void exitSelectionMode() {
+    if (_selectedIds.isNotEmpty) {
+      _selectedIds.clear();
+      notifyListeners();
+    }
+  }
+
+  void toggleSelection(String id) {
+    if (_selectedIds.contains(id)) {
+      _selectedIds.remove(id);
+    } else {
+      _selectedIds.add(id);
+    }
+    notifyListeners();
+  }
+
+  void selectAll(List<String> ids) {
+    if (ids.isEmpty) return;
+    _selectedIds.addAll(ids);
     notifyListeners();
   }
 
