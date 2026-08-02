@@ -12,43 +12,230 @@ void showEditTransactionSheet(
   BuildContext context,
   TransactionModel transaction,
 ) {
+  final isDonation = transaction.type == 'donation';
+  final amountController = TextEditingController(
+    text: transaction.amount.toString(),
+  );
+  final nameOrPaidToController = TextEditingController(
+    text: isDonation ? (transaction.name ?? '') : (transaction.paidTo ?? ''),
+  );
+  final notesController = TextEditingController(
+    text: !isDonation ? (transaction.name ?? '') : '',
+  );
+  final categoryController = TextEditingController(text: transaction.category);
+  String method = transaction.method;
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    builder: (sheetContext) {
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Edit transaction',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Edit ${isDonation ? 'Donation' : 'Expense'}',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.grey.shade100,
+                      padding: const EdgeInsets.all(8),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _buildEditFieldLabel('Amount (PKR)'),
+              TextField(
+                controller: amountController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: _buildEditInputDecoration(
+                  'Enter amount',
+                  Icons.currency_rupee,
+                ),
               ),
               const SizedBox(height: 16),
-              Text('Editing is available from the transaction details view.'),
+              _buildEditFieldLabel('Category / Purpose'),
+              TextField(
+                controller: categoryController,
+                decoration: _buildEditInputDecoration(
+                  'Enter category',
+                  Icons.category_outlined,
+                ),
+              ),
               const SizedBox(height: 16),
+              _buildEditFieldLabel(isDonation ? 'Donor Name' : 'Paid To'),
+              TextField(
+                controller: nameOrPaidToController,
+                decoration: _buildEditInputDecoration(
+                  isDonation ? 'Donor name' : 'Recipient name',
+                  isDonation ? Icons.person_outline : Icons.business_outlined,
+                ),
+              ),
+              if (!isDonation) ...[
+                const SizedBox(height: 16),
+                _buildEditFieldLabel('Expense Details / Notes'),
+                TextField(
+                  controller: notesController,
+                  maxLines: null,
+                  decoration:
+                      _buildEditInputDecoration(
+                        'Additional details',
+                        Icons.notes,
+                      ).copyWith(
+                        alignLabelWithHint: true,
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(bottom: 60),
+                          child: Icon(
+                            Icons.notes,
+                            color: Color(0xff065f46),
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              _buildEditFieldLabel('Payment Method'),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: StatefulBuilder(
+                    builder: (context, setDropdownState) =>
+                        DropdownButton<String>(
+                          value: method,
+                          isExpanded: true,
+                          items: ['Cash', 'Online']
+                              .map(
+                                (m) =>
+                                    DropdownMenuItem(value: m, child: Text(m)),
+                              )
+                              .toList(),
+                          onChanged: (v) {
+                            if (v != null) {
+                              setDropdownState(() => method = v);
+                            }
+                          },
+                        ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
               SizedBox(
                 width: double.infinity,
+                height: 54,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  child: const Text('Close'),
+                  onPressed: () {
+                    final amt = double.tryParse(amountController.text);
+                    if (amt == null || amt <= 0) {
+                      AppUtils.showSnackBar(
+                        sheetContext,
+                        'Please enter a valid amount',
+                        isError: true,
+                      );
+                      return;
+                    }
+
+                    final updated = transaction.copyWith(
+                      amount: amt,
+                      category: categoryController.text.trim(),
+                      name: isDonation
+                          ? nameOrPaidToController.text.trim()
+                          : notesController.text.trim(),
+                      paidTo: isDonation
+                          ? transaction.paidTo
+                          : nameOrPaidToController.text.trim(),
+                      method: method,
+                    );
+
+                    context.read<AppState>().updateTransaction(updated);
+                    Navigator.pop(sheetContext);
+                    AppUtils.showSnackBar(
+                      context,
+                      'Transaction Updated Successfully',
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff065f46),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Save Changes',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      );
-    },
+      ),
+    ),
+  );
+}
+
+Widget _buildEditFieldLabel(String label) {
+  return Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 8),
+    child: Text(
+      label,
+      style: TextStyle(
+        color: Colors.grey.shade700,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+}
+
+InputDecoration _buildEditInputDecoration(String hint, IconData icon) {
+  return InputDecoration(
+    hintText: hint,
+    prefixIcon: Icon(icon, color: const Color(0xff065f46), size: 20),
+    filled: true,
+    fillColor: Colors.grey.shade50,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: Colors.grey.shade200),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: Colors.grey.shade200),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: Color(0xff065f46), width: 1.5),
+    ),
   );
 }
 

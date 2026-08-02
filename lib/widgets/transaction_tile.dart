@@ -199,10 +199,7 @@ class TransactionTile extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showEditDialog(context);
-                    },
+                    onPressed: () => _showEditDialog(context),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit Transaction'),
                     style: OutlinedButton.styleFrom(
@@ -259,6 +256,7 @@ class TransactionTile extends StatelessWidget {
   }
 
   void _showEditDialog(BuildContext context) {
+    final appState = context.read<AppState>();
     final isDonation = transaction.type == 'donation';
     final amountController = TextEditingController(
       text: transaction.amount.toString(),
@@ -424,13 +422,15 @@ class TransactionTile extends StatelessWidget {
                         method: method,
                       );
 
-                      context.read<AppState>().updateTransaction(updated);
+                      appState.updateTransaction(updated);
                       Navigator.pop(ctx);
                       AppUtils.showSnackBar(
                         context,
                         'Transaction Updated Successfully',
                       );
+                      Navigator.pop(ctx);
                     },
+
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xff065f46),
                       foregroundColor: Colors.white,
