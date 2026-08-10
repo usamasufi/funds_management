@@ -228,6 +228,7 @@ class ExpenseScreen extends StatelessWidget {
                     // ── Paid To ───────────────────────────────────────────────
                     TextFormField(
                       controller: viewModel.paidToController,
+                      textCapitalization: TextCapitalization.characters,
                       decoration: _customInputDecoration(
                         'Paid To',
                         Icons.person_outline_rounded,

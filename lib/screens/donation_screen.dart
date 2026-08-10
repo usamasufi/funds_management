@@ -207,6 +207,7 @@ class DonationScreen extends StatelessWidget {
                     // ── Donor Name ────────────────────────────────────────────
                     TextFormField(
                       controller: viewModel.nameController,
+                      textCapitalization: TextCapitalization.characters,
                       decoration: _customInputDecoration(
                         'Donor Name (Optional)',
                         Icons.person_outline_rounded,

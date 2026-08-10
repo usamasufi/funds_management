@@ -89,6 +89,7 @@ void showEditTransactionSheet(
               _buildEditFieldLabel(isDonation ? 'Donor Name' : 'Paid To'),
               TextField(
                 controller: nameOrPaidToController,
+                textCapitalization: TextCapitalization.characters,
                 decoration: _buildEditInputDecoration(
                   isDonation ? 'Donor name' : 'Recipient name',
                   isDonation ? Icons.person_outline : Icons.business_outlined,

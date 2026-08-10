@@ -334,6 +334,7 @@ class TransactionTile extends StatelessWidget {
                 _buildFieldLabel(isDonation ? 'Donor Name' : 'Paid To'),
                 TextField(
                   controller: nameOrPaidToController,
+                  textCapitalization: TextCapitalization.characters,
                   decoration: _editInputDecoration(
                     isDonation ? 'Donor name' : 'Recipient name',
                     isDonation ? Icons.person_outline : Icons.business_outlined,
