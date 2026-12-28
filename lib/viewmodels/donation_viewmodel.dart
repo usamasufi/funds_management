@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/utils/utils.dart';
 
@@ -57,7 +57,7 @@ class DonationViewModel extends ChangeNotifier {
       amountController.clear();
       nameController.clear();
       otherPurposeController.clear();
-      
+
       _isLoading = false;
       _selectedPurpose = null;
       notifyListeners();

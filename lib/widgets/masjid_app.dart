@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:funds_management/backup/drive_backup.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/main.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/viewmodels/main_viewmodel.dart';
@@ -15,6 +16,11 @@ class MasjidApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AppState()..loadData()),
+        if (supportsDriveBackup)
+          ChangeNotifierProvider(
+            lazy: false,
+            create: (context) => DriveBackup(context.read<AppState>())..start(),
+          ),
         ChangeNotifierProvider(create: (_) => MainViewModel()),
         ChangeNotifierProvider(create: (_) => HistoryViewModel()),
         ChangeNotifierProvider(create: (_) => DonationViewModel()),
@@ -41,14 +47,6 @@ class MasjidApp extends StatelessWidget {
               onSecondary: Colors.white,
               onSurface: Colors.black,
               onError: Colors.white,
-            ),
-            bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-              backgroundColor: Colors.white,
-              selectedItemColor: Color(0xff065f46),
-              unselectedItemColor: Colors.grey,
-              showSelectedLabels: false,
-              showUnselectedLabels: false,
-              elevation: 8,
             ),
             useMaterial3: true,
             fontFamily: 'Roboto',

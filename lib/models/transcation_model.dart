@@ -20,15 +20,15 @@ class TransactionModel {
   });
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'date': date.toIso8601String(),
-        'amount': amount,
-        'type': type,
-        'category': category,
-        'method': method,
-        'name': name,
-        'paidTo': paidTo,
-      };
+    'id': id,
+    'date': date.toIso8601String(),
+    'amount': amount,
+    'type': type,
+    'category': category,
+    'method': method,
+    'name': name,
+    'paidTo': paidTo,
+  };
 
   factory TransactionModel.fromMap(Map<String, dynamic> map) =>
       TransactionModel(
@@ -51,15 +51,14 @@ class TransactionModel {
     String? method,
     String? name,
     String? paidTo,
-  }) =>
-      TransactionModel(
-        id: id ?? this.id,
-        date: date ?? this.date,
-        amount: amount ?? this.amount,
-        type: type ?? this.type,
-        category: category ?? this.category,
-        method: method ?? this.method,
-        name: name ?? this.name,
-        paidTo: paidTo ?? this.paidTo,
-      );
+  }) => TransactionModel(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    amount: amount ?? this.amount,
+    type: type ?? this.type,
+    category: category ?? this.category,
+    method: method ?? this.method,
+    name: name ?? this.name,
+    paidTo: paidTo ?? this.paidTo,
+  );
 }

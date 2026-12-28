@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:funds_management/backup/drive_backup.dart';
+import 'package:funds_management/screens/drive_backup_screen.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/res/app_colors.dart';
 import 'package:funds_management/utils/utils.dart';
@@ -10,44 +12,70 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey.shade50,
+      color: AppColors.canvas,
       child: DefaultTabController(
         length: 2,
         child: Column(
           children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+            if (supportsDriveBackup)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Material(
+                  color: AppColors.primaryGreenDark,
+                  borderRadius: BorderRadius.circular(22),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    leading: const CircleAvatar(
+                      backgroundColor: Colors.white12,
+                      child: Icon(Icons.cloud_outlined, color: Colors.white),
+                    ),
+                    title: const Text(
+                      'Google Drive backup',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Back up or restore your ledger',
+                      style: TextStyle(color: Color(0xffdaede2)),
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DriveBackupScreen(),
+                      ),
+                    ),
                   ),
-                ],
+                ),
+              ),
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xffe4eae5),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: TabBar(
                 labelColor: AppColors.primaryGreen,
-                unselectedLabelColor: Colors.grey.shade500,
+                unselectedLabelColor: AppColors.secondaryInk,
                 indicator: BoxDecoration(
-                  color: AppColors.primaryGreen.withValues(alpha: 0.12),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 labelStyle: const TextStyle(fontWeight: FontWeight.w600),
                 tabs: const [
-                  Tab(
-                    icon: Icon(Icons.volunteer_activism, size: 18),
-                    text: 'Donation Purposes',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.money_off, size: 18),
-                    text: 'Expense Categories',
-                  ),
+                  Tab(height: 42, text: 'Donation purposes'),
+                  Tab(height: 42, text: 'Expense categories'),
                 ],
               ),
             ),
@@ -55,7 +83,6 @@ class SettingsScreen extends StatelessWidget {
               child: TabBarView(
                 children: [
                   _ManageEntriesTab(
-                    heroTag: 'fab_donation',
                     baseColor: AppColors.primaryGreen,
                     itemIcon: Icons.volunteer_activism,
                     emptyIcon: Icons.category_outlined,
@@ -71,8 +98,7 @@ class SettingsScreen extends StatelessWidget {
                         context.read<AppState>().deletePurposes(ids),
                   ),
                   _ManageEntriesTab(
-                    heroTag: 'fab_expense',
-                    baseColor: Colors.red.shade700,
+                    baseColor: AppColors.expenseInk,
                     itemIcon: Icons.money_off,
                     emptyIcon: Icons.money_off,
                     emptyMessage: 'No expense categories yet',
@@ -107,7 +133,6 @@ class _Entry {
 }
 
 class _ManageEntriesTab extends StatefulWidget {
-  final String heroTag;
   final Color baseColor;
   final IconData itemIcon;
   final IconData emptyIcon;
@@ -118,7 +143,6 @@ class _ManageEntriesTab extends StatefulWidget {
   final Future<int> Function(List<int> ids) onDeleteMany;
 
   const _ManageEntriesTab({
-    required this.heroTag,
     required this.baseColor,
     required this.itemIcon,
     required this.emptyIcon,
@@ -148,15 +172,47 @@ class _ManageEntriesTabState extends State<_ManageEntriesTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: AppColors.canvas,
       body: Column(
         children: [
-          if (_isSelectionMode) _buildSelectionBar(),
+          if (_isSelectionMode)
+            _buildSelectionBar()
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 16, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${widget.items.length} ${widget.entityLabel == 'Purpose' ? 'purposes' : 'categories'}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text('Add ${widget.entityLabel}'),
+                    onPressed: () => _showAddDialog(context),
+                    style: TextButton.styleFrom(
+                      foregroundColor: widget.baseColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: widget.items.isEmpty
                 ? _buildEmptyState()
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      4,
+                      16,
+                      16 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     itemCount: widget.items.length,
                     itemBuilder: (ctx, index) {
                       final entry = widget.items[index];
@@ -182,20 +238,6 @@ class _ManageEntriesTabState extends State<_ManageEntriesTab> {
           ),
         ],
       ),
-      floatingActionButton: _isSelectionMode
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: widget.heroTag,
-              backgroundColor: widget.baseColor,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.add_rounded),
-              label: Text('Add ${widget.entityLabel}'),
-              onPressed: () => _showAddDialog(context),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              elevation: 2,
-            ),
     );
   }
 
@@ -523,7 +565,7 @@ class _AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 6),
       elevation: 0,
       shadowColor: Colors.black.withValues(alpha: 0.04),
       shape: RoundedRectangleBorder(
@@ -555,8 +597,8 @@ class _AdminCard extends StatelessWidget {
                     onChanged: (_) => onTap(),
                   )
                 : Container(
-                    width: 46,
-                    height: 46,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: baseColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
@@ -565,7 +607,7 @@ class _AdminCard extends StatelessWidget {
                   ),
             title: Text(
               name,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
             trailing: isSelectionMode
                 ? null
@@ -573,7 +615,7 @@ class _AdminCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: Icon(Icons.edit_rounded, color: baseColor),
+                        icon: Icon(Icons.edit_outlined, color: baseColor),
                         tooltip: 'Edit',
                         onPressed: onEdit,
                         style: IconButton.styleFrom(

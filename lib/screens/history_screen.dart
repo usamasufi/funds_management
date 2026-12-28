@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/models/transcation_model.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/res/app_colors.dart';
@@ -224,7 +224,7 @@ InputDecoration _buildEditInputDecoration(String hint, IconData icon) {
     hintText: hint,
     prefixIcon: Icon(icon, color: const Color(0xff065f46), size: 20),
     filled: true,
-    fillColor: Colors.grey.shade50,
+    fillColor: AppColors.canvas,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: Colors.grey.shade200),
@@ -255,17 +255,12 @@ class HistoryScreen extends StatelessWidget {
       children: [
         // ── Filter Bar ──────────────────────────────────────────────────
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-            border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.rule),
           ),
           child: Column(
             children: [
@@ -274,14 +269,14 @@ class HistoryScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 40,
+                      height: 48,
                       child: TextField(
                         controller: viewModel.searchController,
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
-                          hintText: 'Search Transactions...',
+                          hintText: 'Search transactions',
                           hintStyle: TextStyle(
-                            color: Colors.grey.shade400,
+                            color: AppColors.secondaryInk,
                             fontSize: 14,
                           ),
                           prefixIcon: const Icon(
@@ -294,7 +289,7 @@ class HistoryScreen extends StatelessWidget {
                             horizontal: 12,
                           ),
                           filled: true,
-                          fillColor: Colors.grey.shade50,
+                          fillColor: AppColors.canvas,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide(color: Colors.grey.shade200),
@@ -349,7 +344,7 @@ class HistoryScreen extends StatelessWidget {
                     _buildFilterChip(
                       label: 'All',
                       selected: viewModel.selectedType == null,
-                      color: Colors.green,
+                      color: AppColors.primaryGreen,
                       onSelected: (s) => viewModel.setSelectedType(null),
                     ),
                     const SizedBox(width: 6),
@@ -363,7 +358,7 @@ class HistoryScreen extends StatelessWidget {
                     _buildFilterChip(
                       label: 'Expenses',
                       selected: viewModel.selectedType == 'expense',
-                      color: Colors.red.shade700,
+                      color: AppColors.expenseInk,
                       onSelected: (s) => viewModel.setSelectedType('expense'),
                     ),
                     const SizedBox(width: 10),
@@ -384,6 +379,31 @@ class HistoryScreen extends StatelessWidget {
           ),
         ),
 
+        if (!viewModel.isSelectionMode)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Ledger entries',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${transactions.length}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondaryInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
         // ── Selection Toolbar (shown only in selection mode) ──────────────
         if (viewModel.isSelectionMode)
           _SelectionToolbar(
@@ -395,26 +415,49 @@ class HistoryScreen extends StatelessWidget {
         Expanded(
           child: transactions.isEmpty
               ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.receipt_long_rounded,
-                        size: 56,
-                        color: Colors.grey.shade300,
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'No transactions found.',
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
-                      ),
-                    ],
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircleAvatar(
+                          radius: 28,
+                          backgroundColor: Color(0xffe1ede4),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            color: AppColors.primaryGreenDark,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          allTransactions.isEmpty
+                              ? 'Your ledger is empty'
+                              : 'No matching entries',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 18,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          allTransactions.isEmpty
+                              ? 'Record a donation or expense to get started.'
+                              : 'Try a different search or clear your filters.',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppColors.secondaryInk),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    16 + MediaQuery.paddingOf(context).bottom,
                   ),
                   itemCount: transactions.length,
                   itemBuilder: (ctx, index) {
@@ -471,8 +514,8 @@ class HistoryScreen extends StatelessWidget {
     Color? background,
   }) {
     return Container(
-      height: 40,
-      width: 40,
+      height: 48,
+      width: 48,
       decoration: BoxDecoration(
         color: background ?? Colors.grey.shade50,
         borderRadius: BorderRadius.circular(10),
@@ -505,13 +548,13 @@ class HistoryScreen extends StatelessWidget {
         elevation: 0,
         pressElevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        selectedColor: color.withValues(alpha: 0.12),
+        selectedColor: color,
         labelStyle: TextStyle(
-          color: selected ? color : Colors.black54,
+          color: selected ? Colors.white : AppColors.secondaryInk,
           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(
             color: selected ? color : Colors.grey.shade200,
             width: selected ? 1.5 : 1,
@@ -727,14 +770,16 @@ class _TransactionCard extends StatelessWidget {
     final isDonation = transaction.type == 'donation';
     final appState = context.watch<AppState>();
     final viewModel = context.watch<HistoryViewModel>();
-    final Color accent = isDonation ? Colors.green : Colors.red;
+    final Color accent = isDonation
+        ? AppColors.primaryGreen
+        : AppColors.expenseInk;
     final icon = isDonation
         ? Icons.arrow_downward_rounded
         : Icons.arrow_upward_rounded;
     final selected = viewModel.isSelected(transaction.id);
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
@@ -742,7 +787,9 @@ class _TransactionCard extends StatelessWidget {
           width: selected ? 1.5 : 1,
         ),
       ),
-      color: selected ? AppColors.primaryGreen.withValues(alpha: 0.04) : null,
+      color: selected
+          ? AppColors.primaryGreen.withValues(alpha: 0.08)
+          : Colors.white,
       elevation: 0,
       child: viewModel.isSelectionMode
           ? _buildSelectableTile(

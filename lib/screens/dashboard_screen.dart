@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/widgets/transaction_tile.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +13,12 @@ class DashboardScreen extends StatelessWidget {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24,
+        20,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -30,9 +35,9 @@ class DashboardScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xff065f46).withValues(alpha: 0.3),
+                  color: const Color(0xff065f46).withValues(alpha: 0.16),
                   blurRadius: 20,
-                  offset: const Offset(0, 10),
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
@@ -113,7 +118,7 @@ class DashboardScreen extends StatelessWidget {
                     value: appState.formatAmount(appState.thisWeekCollection),
                     icon: Icons.arrow_downward_rounded,
                     color: const Color(0xff059669),
-                    subLabel: "Come in this week",
+                    subLabel: 'Donations received',
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -123,7 +128,7 @@ class DashboardScreen extends StatelessWidget {
                     value: appState.formatAmount(appState.thisWeekExpense),
                     icon: Icons.arrow_upward_rounded,
                     color: Colors.red.shade600,
-                    subLabel: "Gone out this week",
+                    subLabel: 'Expenses recorded',
                   ),
                 ),
               ],
@@ -137,7 +142,7 @@ class DashboardScreen extends StatelessWidget {
             value: '${appState.transactions.length}',
             icon: Icons.receipt_long_rounded,
             color: const Color(0xff0d9488),
-            subLabel: "Life-time record count",
+            subLabel: 'All time',
           ),
           const SizedBox(height: 32),
 
@@ -274,7 +279,7 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             subLabel,
-            style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
           ),
         ],
       ),
@@ -330,7 +335,7 @@ class _StatCardHorizontal extends StatelessWidget {
               ),
               Text(
                 subLabel,
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
               ),
             ],
           ),

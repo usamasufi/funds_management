@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/utils/utils.dart';
 
@@ -19,9 +19,8 @@ class ExpenseViewModel extends ChangeNotifier {
 
   bool get isOtherSelected => _category == otherOption;
 
-  String get effectiveCategory => isOtherSelected
-      ? otherCategoryController.text.trim()
-      : (_category ?? '');
+  String get effectiveCategory =>
+      isOtherSelected ? otherCategoryController.text.trim() : (_category ?? '');
 
   void setCategory(String? categoryStr) {
     if (_category != categoryStr) {

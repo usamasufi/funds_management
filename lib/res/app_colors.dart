@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Central place for the app's palette.
 ///
@@ -16,6 +16,12 @@ class AppColors {
 
   static const Color primaryRed = Color(0xffdc2626);
   static const Color accentRed = Color(0xff991b1b);
+
+  static const Color canvas = Color(0xfff5f7f4);
+  static const Color ink = Color(0xff172c25);
+  static const Color secondaryInk = Color(0xff52665e);
+  static const Color rule = Color(0xffdbe3dc);
+  static const Color expenseInk = Color(0xff853f34);
 
   static const Color danger = Colors.red;
 }

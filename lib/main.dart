@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:funds_management/res/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:funds_management/screens/dashboard_screen.dart';
 import 'package:funds_management/screens/donation_screen.dart';
@@ -6,6 +7,7 @@ import 'package:funds_management/screens/expense_screen.dart';
 import 'package:funds_management/screens/history_screen.dart';
 import 'package:funds_management/screens/settings_screen.dart';
 import 'package:funds_management/widgets/masjid_app.dart';
+import 'package:funds_management/widgets/funds_navigation_bar.dart';
 
 import 'package:provider/provider.dart';
 import 'package:funds_management/viewmodels/main_viewmodel.dart';
@@ -52,12 +54,24 @@ class MainScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
+        extendBody: true,
+        backgroundColor: AppColors.canvas,
         appBar: AppBar(
+          backgroundColor: AppColors.canvas,
+          foregroundColor: AppColors.ink,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
           title: Text(
             _titles[currentIndex],
-            style: const TextStyle(fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
           ),
-          elevation: 2,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleSpacing: 20,
           actions: [
             if (currentIndex == 3) // History Screen
               Consumer2<AppState, HistoryViewModel>(
@@ -105,40 +119,17 @@ class MainScreen extends StatelessWidget {
           ],
         ),
         body: IndexedStack(index: currentIndex, children: _screens),
-        bottomNavigationBar: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          currentIndex: currentIndex,
-          selectedItemColor: const Color(0xff065f46),
-          unselectedItemColor: Colors.grey,
-          onTap: (index) {
-            context.read<MainViewModel>().setIndex(index);
-            if (index == 3) {
-              context.read<HistoryViewModel>().clearFilters();
-            }
-          },
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard),
-              label: 'Dashboard',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.volunteer_activism),
-              label: 'Donate',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.money_off),
-              label: 'Expense',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.history),
-              label: 'History',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
-        ),
+        bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? null
+            : FundsNavigationBar(
+                selectedIndex: currentIndex,
+                onDestinationSelected: (index) {
+                  context.read<MainViewModel>().setIndex(index);
+                  if (index == 3) {
+                    context.read<HistoryViewModel>().clearFilters();
+                  }
+                },
+              ),
       ),
     );
   }

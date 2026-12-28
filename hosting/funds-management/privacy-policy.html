@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · Funds Management</title>
+  <meta name="description" content="How Funds Management stores ledger entries and uses your Google account for optional backups.">
+  <link rel="canonical" href="https://apps.muhammadusamaghafoor.com/funds-management/privacy-policy.html">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19392e;
+      --green: #104d3a;
+      --muted: #50665b;
+      --line: #cbd8ce;
+      --paper: #fbfaf4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; }
+    a { color: var(--green); text-underline-offset: .24em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #b96b19; outline-offset: 4px; }
+    .shell { width: min(1080px, 90%); margin-inline: auto; }
+    .skip { position: absolute; left: .6rem; top: -6rem; z-index: 1; background: white; padding: .6rem; }
+    .skip:focus { top: .6rem; }
+    header { border-bottom: 1px solid var(--line); }
+    header .shell, footer .shell, nav { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    header .shell, footer .shell { justify-content: space-between; padding-block: 1.25rem; }
+    .brand { font: bold 1.35rem Georgia, serif; text-decoration: none; }
+    nav a { font-size: .92rem; }
+    nav a:not([aria-current]) { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    nav a[aria-current] { font-weight: 700; text-decoration: underline; }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.12; font-weight: 500; text-wrap: balance; }
+    h1 { font-size: clamp(2.8rem, 6vw, 5.2rem); letter-spacing: -.045em; margin: .3em 0; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.3rem); letter-spacing: -.025em; margin: 0 0 .65rem; }
+    h3 { font-size: 1.45rem; margin: 0 0 .55rem; }
+    p { margin: 0 0 1em; }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 54ch; }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 7vw, 6.5rem); }
+    .button { display: inline-block; border-radius: .3rem; background: var(--green); color: white; padding: .62rem 1.1rem; text-decoration: none; font-weight: 600; }
+    .button:hover { background: #19392e; }
+    figure { margin: 0; padding: 1.75rem; border-top: .35rem solid var(--green); background: #eaf0e6; }
+    figcaption, .label { font-size: .78rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    dl { margin: .8rem 0 0; }
+    dl div { display: flex; justify-content: space-between; gap: .75rem; border-bottom: 1px solid #c2cfc1; padding: .7rem 0; }
+    dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    dl div:last-child { border: 0; font-weight: 700; }
+    .section { border-top: 1px solid var(--line); padding-block: 2.75rem; }
+    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .columns p { color: var(--muted); margin-bottom: 0; }
+    .reading { max-width: 740px; padding-block: clamp(2.5rem, 6vw, 5rem); }
+    .reading h1 { font-size: clamp(2.7rem, 6vw, 4.3rem); }
+    .reading h2 { font-size: 1.65rem; margin-top: 2rem; }
+    .reading li, ol li { margin-bottom: .55rem; }
+    .reading a, footer a { overflow-wrap: anywhere; }
+    .meta, footer { color: var(--muted); font-size: .9rem; }
+    footer { border-top: 1px solid var(--line); }
+    ol, ul { padding-left: 1.4rem; }
+    @media (max-width: 720px) {
+      .hero, .columns { grid-template-columns: 1fr; gap: 1.65rem; }
+      header .shell, footer .shell { gap: .6rem; }
+      nav { gap: .9rem; }
+      figure { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <div class="shell">
+      <a class="brand" href="index.html">Funds Management</a>
+      <nav aria-label="Main navigation"><a href="index.html">Home</a> <a href="privacy-policy.html" aria-current="page">Privacy Policy</a> <a href="terms-of-service.html">Terms of Service</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell reading">
+
+    <h1>Privacy Policy</h1>
+    <p class="meta">Funds Management for Android · Updated 28 December 2026</p>
+    <p class="lead">Your ledger is stored on your phone. If you turn on Google Drive backup, the app sends a copy to the Google account you choose.</p>
+    <h2>Records stored on your phone</h2>
+    <p>The app stores transaction IDs, dates, amounts, donation or expense types, purposes, categories and payment methods in a local database. An entry can also include a donor’s name, a payee’s name or details you type. The app uses these records to calculate the balance, display your history and produce exports you request.</p>
+    <h2>What connecting Google Drive allows</h2>
+    <p>Google Sign-In identifies the account you select. The app uses your account ID and email address to associate backups with that account and show the connected email in Settings. Google provides an access token to authorize backup requests.</p>
+    <p>The Drive permission <code>drive.appdata</code> limits access to this app’s private data folder in your Drive. The app sends a snapshot of the ledger, donation purposes and expense categories directly to Google. It uses backup identifiers, dates and transaction counts to list and restore your backups. The phone also remembers the backup file ID, last upload time and a fingerprint of the last snapshot to detect changes.</p>
+    <h2>Who receives the information</h2>
+    <p>Google processes account and backup requests when you connect Drive. The developer does not receive a copy of your ledger through the backup feature. The app does not sell Google user data or use it for advertising. Its use and transfer of information received from Google APIs follows the Google API Services User Data Policy, including its Limited Use requirements. <a href="https://developers.google.com/terms/api-services-user-data-policy">Read Google’s policy</a>.</p>
+    <p>If you export a CSV, the app writes a separate file on your device. Anyone you send that file to can read the exported entries. If you email support, the developer receives your email address and the information you choose to include so they can respond.</p>
+    <h2>Retention and deletion</h2>
+    <ul>
+      <li><strong>Local ledger.</strong> You can delete individual entries in the app. To erase all local app records, clear Funds Management’s storage in Android settings. Delete exported CSV files separately from the location where you saved them.</li>
+      <li><strong>Stop future backups.</strong> Choose <strong>Settings → Google Drive backup → Disconnect account</strong>. This clears the saved backup connection on that phone. Existing files in Drive stay in your account.</li>
+      <li><strong>Delete cloud backups.</strong> Disconnect devices that back up to the account. On the Google Drive website, open <strong>Settings → Manage apps</strong>, find Funds Management and use the option to delete its hidden app data. This removes the app’s backups for that account.</li>
+      <li><strong>Revoke access.</strong> You can remove the app’s Google account connection in your <a href="https://myaccount.google.com/connections">Google Account settings</a>.</li>
+    </ul>
+    <h2>Privacy questions</h2>
+    <p>Contact Muhammad Usama Ghafoor using the email below. Include the issue you need help with and omit donor names and transaction details unless they are necessary.</p>
+    <p><a href="mailto:m.usamaghafoor65@gmail.com">m.usamaghafoor65@gmail.com</a></p>
+  </main>
+  <footer>
+    <div class="shell">
+      <span>Muhammad Usama Ghafoor</span>
+      <span>Contact &nbsp;<a href="mailto:m.usamaghafoor65@gmail.com">m.usamaghafoor65@gmail.com</a></span>
+    </div>
+  </footer>
+</body>
+</html>

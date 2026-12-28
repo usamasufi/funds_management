@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/models/transcation_model.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:intl/intl.dart';

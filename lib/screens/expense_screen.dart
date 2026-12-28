@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import '../widgets/ledger_form.dart';
+import '../res/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:funds_management/providers/app_state.dart';
 import 'package:funds_management/viewmodels/expense_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -6,39 +8,10 @@ import 'package:provider/provider.dart';
 class ExpenseScreen extends StatelessWidget {
   const ExpenseScreen({super.key});
 
-  static const Color _primaryRed = Color(0xffdc2626);
-  static const Color _accentRed = Color(0xff991b1b);
+  static const _primaryRed = AppColors.expenseInk;
 
-  InputDecoration _customInputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
-      prefixIcon: Icon(
-        icon,
-        color: _primaryRed.withValues(alpha: 0.6),
-        size: 22,
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200, width: 1.5),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: _primaryRed, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.red.shade400, width: 1),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.red.shade600, width: 2),
-      ),
-    );
-  }
+  InputDecoration _customInputDecoration(String label, IconData icon) =>
+      ledgerFieldDecoration(label, icon, _primaryRed);
 
   @override
   Widget build(BuildContext context) {
@@ -46,101 +19,50 @@ class ExpenseScreen extends StatelessWidget {
     final appState = context.watch<AppState>();
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: AppColors.canvas,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          20 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Form(
           key: viewModel.formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Header ────────────────────────────────────────────────
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      height: 72,
-                      width: 72,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            _primaryRed.withValues(alpha: 0.15),
-                            _accentRed.withValues(alpha: 0.05),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.money_off_rounded,
-                        size: 34,
-                        color: _primaryRed,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Record Expense',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Deduct funds for maintenance, utility, or events.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 14,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
+              LedgerAmountField(
+                label: 'Outgoing expense',
+                accent: _primaryRed,
+                icon: Icons.north_east_rounded,
+                controller: viewModel.amountController,
+                validator: (v) {
+                  if (v == null || v.isEmpty) return 'Enter amount';
+                  if (double.tryParse(v) == null) {
+                    return 'Enter a valid number';
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: 28),
-
-              // ── Main Content Card ──────────────────────────────────────
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+                  border: Border.all(color: AppColors.rule),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // ── Amount ────────────────────────────────────────────────
-                    TextFormField(
-                      controller: viewModel.amountController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      style: const TextStyle(
+                    const Text(
+                      'Expense details',
+                      style: TextStyle(
+                        color: AppColors.ink,
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
-                      decoration: _customInputDecoration(
-                        'Amount (PKR)',
-                        Icons.currency_rupee_rounded,
-                      ),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) return 'Enter amount';
-                        if (double.tryParse(v) == null) {
-                          return 'Enter a valid number';
-                        }
-                        return null;
-                      },
                     ),
                     const SizedBox(height: 18),
 
@@ -173,6 +95,7 @@ class ExpenseScreen extends StatelessWidget {
                         return Column(
                           children: [
                             DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue:
                                   categories.contains(viewModel.category)
                                   ? viewModel.category
@@ -242,39 +165,15 @@ class ExpenseScreen extends StatelessWidget {
                     TextFormField(
                       controller: viewModel.detailController,
                       maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: 'Detail / Notes (Optional)',
-                        labelStyle: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 14,
-                        ),
-                        alignLabelWithHint: true,
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade200,
-                            width: 1.5,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(
-                            color: _primaryRed,
-                            width: 2,
-                          ),
-                        ),
-                      ),
+                      decoration: _customInputDecoration(
+                        'Detail / notes (optional)',
+                        Icons.notes_rounded,
+                      ).copyWith(alignLabelWithHint: true),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 18),
 
               // ── Submit Button ───────────────────────────────────────────────
               Container(
@@ -306,7 +205,7 @@ class ExpenseScreen extends StatelessWidget {
                           ),
                         )
                       : const Text(
-                          'DEDUCT FUNDS',
+                          'Record expense',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
